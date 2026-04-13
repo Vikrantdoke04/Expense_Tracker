@@ -1,5 +1,6 @@
 package com.example.expensetracker.ui.dashboard
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,8 +11,11 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.example.expensetracker.ExpenseViewModel
 import com.example.expensetracker.R
-import com.example.expensetracker.data.Expense
 import com.example.expensetracker.databinding.FragmentDashboardBinding
+import com.github.mikephil.charting.data.PieData
+import com.github.mikephil.charting.data.PieDataSet
+import com.github.mikephil.charting.data.PieEntry
+import com.github.mikephil.charting.formatter.PercentFormatter
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -20,6 +24,9 @@ class DashboardFragment : Fragment() {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private val viewModel: ExpenseViewModel by activityViewModels()
+
+    private var currentYear = Calendar.getInstance().get(Calendar.YEAR)
+    private var currentMonth = Calendar.getInstance().get(Calendar.MONTH)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -31,76 +38,181 @@ class DashboardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.btnPrevMonth.setOnClickListener { viewModel.goToPreviousMonth() }
-        binding.btnNextMonth.setOnClickListener { viewModel.goToNextMonth() }
+        updateMonthDisplay()
 
-        viewModel.currentMonth.observe(viewLifecycleOwner) { updateDashboard() }
-        viewModel.expenses.observe(viewLifecycleOwner) { updateDashboard() }
+        binding.btnPrevMonth.setOnClickListener {
+            if (currentMonth == 0) {
+                currentMonth = 11
+                currentYear--
+            } else {
+                currentMonth--
+            }
+            updateMonthDisplay()
+            updateDashboard()
+        }
+
+        binding.btnNextMonth.setOnClickListener {
+            if (currentMonth == 11) {
+                currentMonth = 0
+                currentYear++
+            } else {
+                currentMonth++
+            }
+            updateMonthDisplay()
+            updateDashboard()
+        }
+
+        viewModel.expenses.observe(viewLifecycleOwner) {
+            updateDashboard()
+        }
+    }
+
+    private fun updateMonthDisplay() {
+        val cal = Calendar.getInstance()
+        cal.set(currentYear, currentMonth, 1)
+        val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+        binding.tvMonthYear.text = sdf.format(cal.time)
     }
 
     private fun updateDashboard() {
-        val cal = viewModel.currentMonth.value!!
-        val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
-        binding.tvMonthYear.text = sdf.format(cal.time)
+        val allExpenses = viewModel.expenses.value ?: emptyList()
 
-        val expenses = viewModel.getMonthExpenses()
-        val total = expenses.sumOf { it.amount }
-        val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+        val monthExpenses = allExpenses.filter {
+            val cal = Calendar.getInstance()
+            cal.timeInMillis = it.date
+            cal.get(Calendar.MONTH) == currentMonth &&
+                    cal.get(Calendar.YEAR) == currentYear
+        }
 
+        val total = monthExpenses.sumOf { it.amount }
         binding.tvTotalAmount.text = "Rs.${String.format("%,.0f", total)}"
-        binding.tvTransactionCount.text = "${expenses.size} transactions"
-        binding.tvDailyAvg.text = "Rs.${String.format("%,.0f", total / daysInMonth)}/day"
+        binding.tvTransactionCount.text = monthExpenses.size.toString()
 
-        val catMap = mapOf(
-            "Food"      to expenses.filter { it.category == "Food" }.sumOf { it.amount },
-            "Transport" to expenses.filter { it.category == "Transport" }.sumOf { it.amount },
-            "Shopping"  to expenses.filter { it.category == "Shopping" }.sumOf { it.amount },
-            "Bills"     to expenses.filter { it.category == "Bills" }.sumOf { it.amount },
-            "Health"    to expenses.filter { it.category == "Health" }.sumOf { it.amount },
-            "Other"     to expenses.filter { it.category == "Other" }.sumOf { it.amount }
+        val days = Calendar.getInstance().let {
+            if (currentMonth == it.get(Calendar.MONTH) && currentYear == it.get(Calendar.YEAR))
+                it.get(Calendar.DAY_OF_MONTH)
+            else
+                it.apply { set(currentYear, currentMonth, 1) }
+                    .getActualMaximum(Calendar.DAY_OF_MONTH)
+        }
+        val dailyAvg = if (days > 0) total / days else 0.0
+        binding.tvDailyAvg.text = "Rs.${String.format("%,.0f", dailyAvg)}"
+
+        val categoryTotals = mapOf(
+            "Food" to monthExpenses.filter { it.category == "Food" }.sumOf { it.amount },
+            "Transport" to monthExpenses.filter { it.category == "Transport" }.sumOf { it.amount },
+            "Shopping" to monthExpenses.filter { it.category == "Shopping" }.sumOf { it.amount },
+            "Bills" to monthExpenses.filter { it.category == "Bills" }.sumOf { it.amount },
+            "Health" to monthExpenses.filter { it.category == "Health" }.sumOf { it.amount },
+            "Other" to monthExpenses.filter { it.category == "Other" }.sumOf { it.amount }
         )
 
-        val topCat = catMap.maxByOrNull { it.value }
-        binding.tvTopCategory.text = if ((topCat?.value ?: 0.0) > 0) topCat?.key ?: "-" else "-"
+        val topCategory = categoryTotals.maxByOrNull { it.value }?.key ?: "-"
+        binding.tvTopCategory.text = topCategory
 
-        updateBar(binding.barFood, binding.tvAmtFood, catMap["Food"] ?: 0.0, total)
-        updateBar(binding.barTransport, binding.tvAmtTransport, catMap["Transport"] ?: 0.0, total)
-        updateBar(binding.barShopping, binding.tvAmtShopping, catMap["Shopping"] ?: 0.0, total)
-        updateBar(binding.barBills, binding.tvAmtBills, catMap["Bills"] ?: 0.0, total)
-        updateBar(binding.barHealth, binding.tvAmtHealth, catMap["Health"] ?: 0.0, total)
-        updateBar(binding.barOther, binding.tvAmtOther, catMap["Other"] ?: 0.0, total)
+        // Update bars
+        val maxVal = categoryTotals.values.maxOrNull() ?: 1.0
+        updateBar(binding.barFood, binding.tvAmtFood, categoryTotals["Food"] ?: 0.0, maxVal)
+        updateBar(binding.barTransport, binding.tvAmtTransport, categoryTotals["Transport"] ?: 0.0, maxVal)
+        updateBar(binding.barShopping, binding.tvAmtShopping, categoryTotals["Shopping"] ?: 0.0, maxVal)
+        updateBar(binding.barBills, binding.tvAmtBills, categoryTotals["Bills"] ?: 0.0, maxVal)
+        updateBar(binding.barHealth, binding.tvAmtHealth, categoryTotals["Health"] ?: 0.0, maxVal)
+        updateBar(binding.barOther, binding.tvAmtOther, categoryTotals["Other"] ?: 0.0, maxVal)
 
-        if (expenses.isEmpty()) {
+        // Update pie chart
+        updatePieChart(categoryTotals)
+
+        // Recent expenses
+        val recent = monthExpenses.sortedByDescending { it.date }.take(5)
+        if (recent.isEmpty()) {
             binding.tvNoData.visibility = View.VISIBLE
             binding.layoutRecent.visibility = View.GONE
         } else {
             binding.tvNoData.visibility = View.GONE
             binding.layoutRecent.visibility = View.VISIBLE
-            showRecentExpenses(expenses.take(5))
+            binding.layoutRecent.removeAllViews()
+
+            val sdf = SimpleDateFormat("dd MMM", Locale.getDefault())
+            recent.forEach { expense ->
+                val itemView = LayoutInflater.from(requireContext())
+                    .inflate(R.layout.item_expense, binding.layoutRecent, false)
+                itemView.findViewById<TextView>(R.id.tv_item_note).text =
+                    if (expense.note.isNotBlank()) expense.note else expense.category
+                itemView.findViewById<TextView>(R.id.tv_item_category).text = expense.category
+                itemView.findViewById<TextView>(R.id.tv_item_amount).text =
+                    "Rs.${String.format("%,.0f", expense.amount)}"
+                itemView.findViewById<TextView>(R.id.tv_item_date).text =
+                    sdf.format(Date(expense.date))
+                val icon = when (expense.category) {
+                    "Food" -> "🍱"
+                    "Transport" -> "🚌"
+                    "Shopping" -> "🛍️"
+                    "Bills" -> "📄"
+                    "Health" -> "💊"
+                    else -> "📦"
+                }
+                itemView.findViewById<TextView>(R.id.tv_item_icon).text = icon
+                binding.layoutRecent.addView(itemView)
+            }
         }
     }
 
-    private fun updateBar(bar: View, tvAmt: TextView, amount: Double, total: Double) {
-        tvAmt.text = "Rs.${String.format("%,.0f", amount)}"
-        val params = bar.layoutParams as LinearLayout.LayoutParams
-        params.weight = if (total > 0) (amount / total).toFloat() else 0f
-        bar.layoutParams = params
+    private fun updateBar(barView: View, amountView: TextView, amount: Double, maxVal: Double) {
+        val weight = if (maxVal > 0) (amount / maxVal).toFloat() else 0f
+        val params = barView.layoutParams as LinearLayout.LayoutParams
+        params.weight = weight
+        barView.layoutParams = params
+        amountView.text = "Rs.${String.format("%,.0f", amount)}"
     }
 
-    private fun showRecentExpenses(expenses: List<Expense>) {
-        binding.layoutRecent.removeAllViews()
-        val inflater = LayoutInflater.from(requireContext())
-        val sdf = SimpleDateFormat("dd MMM", Locale.getDefault())
-        expenses.forEach { expense ->
-            val row = inflater.inflate(R.layout.item_expense, binding.layoutRecent, false)
-            row.findViewById<TextView>(R.id.tv_item_note).text =
-                if (expense.note.isNotBlank()) expense.note else expense.category
-            row.findViewById<TextView>(R.id.tv_item_category).text = expense.category
-            row.findViewById<TextView>(R.id.tv_item_amount).text =
-                "Rs.${String.format("%,.0f", expense.amount)}"
-            row.findViewById<TextView>(R.id.tv_item_date).text =
-                sdf.format(Date(expense.date))
-            binding.layoutRecent.addView(row)
+    private fun updatePieChart(categoryTotals: Map<String, Double>) {
+        val entries = ArrayList<PieEntry>()
+        val colors = ArrayList<Int>()
+
+        val categoryColors = mapOf(
+            "Food" to Color.parseColor("#FF6B6B"),
+            "Transport" to Color.parseColor("#4ECDC4"),
+            "Shopping" to Color.parseColor("#45B7D1"),
+            "Bills" to Color.parseColor("#FFA07A"),
+            "Health" to Color.parseColor("#98D8C8"),
+            "Other" to Color.parseColor("#C3A6FF")
+        )
+
+        categoryTotals.forEach { (category, amount) ->
+            if (amount > 0) {
+                entries.add(PieEntry(amount.toFloat(), category))
+                colors.add(categoryColors[category] ?: Color.GRAY)
+            }
+        }
+
+        if (entries.isEmpty()) {
+            binding.pieChart.visibility = View.GONE
+            return
+        }
+
+        binding.pieChart.visibility = View.VISIBLE
+
+        val dataSet = PieDataSet(entries, "")
+        dataSet.colors = colors
+        dataSet.valueTextSize = 12f
+        dataSet.valueTextColor = Color.WHITE
+
+        val data = PieData(dataSet)
+        data.setValueFormatter(PercentFormatter(binding.pieChart))
+
+        binding.pieChart.apply {
+            this.data = data
+            setUsePercentValues(true)
+            description.isEnabled = false
+            isDrawHoleEnabled = true
+            holeRadius = 40f
+            setHoleColor(Color.WHITE)
+            legend.isEnabled = true
+            legend.textSize = 12f
+            setEntryLabelColor(Color.BLACK)
+            setEntryLabelTextSize(11f)
+            animateY(800)
+            invalidate()
         }
     }
 
