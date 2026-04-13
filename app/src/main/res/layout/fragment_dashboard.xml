@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorBackground">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:background="@color/colorPrimary"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="30dp">
+
+            <!-- Month Navigation -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <Button
+                    android:id="@+id/btn_prev_month"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/circle_button"
+                    android:text="&lt;"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    android:padding="0dp"/>
+                <TextView
+                    android:id="@+id/tv_month_year"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold"/>
+                <Button
+                    android:id="@+id/btn_next_month"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/circle_button"
+                    android:text="&gt;"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    android:padding="0dp"/>
+            </LinearLayout>
+
+            <!-- Total Amount -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Total Spent"
+                android:textColor="#B0BEC5"
+                android:textSize="13sp"
+                android:layout_gravity="center_horizontal"/>
+            <TextView
+                android:id="@+id/tv_total_amount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Rs.0"
+                android:textColor="@color/white"
+                android:textSize="34sp"
+                android:textStyle="bold"
+                android:layout_gravity="center_horizontal"/>
+        </LinearLayout>
+
+        <!-- Stats Cards Row (overlapping header) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:layout_marginTop="-24dp"
+            android:layout_marginBottom="8dp">
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="6dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:gravity="center">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Transactions"
+                        android:textSize="11sp"
+                        android:textColor="@color/colorTextSecondary"/>
+                    <TextView
+                        android:id="@+id/tv_transaction_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/colorPrimary"/>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="6dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:gravity="center">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Daily Avg"
+                        android:textSize="11sp"
+                        android:textColor="@color/colorTextSecondary"/>
+                    <TextView
+                        android:id="@+id/tv_daily_avg"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Rs.0"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/colorAccent"/>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+        </LinearLayout>
+
+        <!-- Category Breakdown -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="14dp">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="By Category"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/colorTextPrimary"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Top: "
+                        android:textSize="12sp"
+                        android:textColor="@color/colorTextSecondary"/>
+                    <TextView
+                        android:id="@+id/tv_top_category"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="-"
+                        android:textSize="12sp"
+                        android:textColor="@color/colorPrimary"
+                        android:textStyle="bold"/>
+                </LinearLayout>
+
+                <!-- Food -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                    <View android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/category_dot_food" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="Food" android:textSize="13sp" android:textColor="@color/colorTextPrimary"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="10dp" android:layout_weight="1" android:background="@drawable/bar_background" android:orientation="horizontal" android:clipToOutline="true">
+                        <View android:id="@+id/bar_food" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0" android:background="@color/colorFood"/>
+                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_amt_food" android:layout_width="70dp" android:layout_height="wrap_content" android:text="Rs.0" android:textSize="12sp" android:textColor="@color/colorTextPrimary" android:gravity="end"/>
+                </LinearLayout>
+
+                <!-- Transport -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                    <View android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/category_dot_transport" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="Transport" android:textSize="13sp" android:textColor="@color/colorTextPrimary"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="10dp" android:layout_weight="1" android:background="@drawable/bar_background" android:orientation="horizontal">
+                        <View android:id="@+id/bar_transport" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0" android:background="@color/colorTransport"/>
+                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_amt_transport" android:layout_width="70dp" android:layout_height="wrap_content" android:text="Rs.0" android:textSize="12sp" android:textColor="@color/colorTextPrimary" android:gravity="end"/>
+                </LinearLayout>
+
+                <!-- Shopping -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                    <View android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/category_dot_shopping" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="Shopping" android:textSize="13sp" android:textColor="@color/colorTextPrimary"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="10dp" android:layout_weight="1" android:background="@drawable/bar_background" android:orientation="horizontal">
+                        <View android:id="@+id/bar_shopping" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0" android:background="@color/colorShopping"/>
+                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_amt_shopping" android:layout_width="70dp" android:layout_height="wrap_content" android:text="Rs.0" android:textSize="12sp" android:textColor="@color/colorTextPrimary" android:gravity="end"/>
+                </LinearLayout>
+
+                <!-- Bills -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                    <View android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/category_dot_bills" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="Bills" android:textSize="13sp" android:textColor="@color/colorTextPrimary"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="10dp" android:layout_weight="1" android:background="@drawable/bar_background" android:orientation="horizontal">
+                        <View android:id="@+id/bar_bills" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0" android:background="@color/colorBills"/>
+                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_amt_bills" android:layout_width="70dp" android:layout_height="wrap_content" android:text="Rs.0" android:textSize="12sp" android:textColor="@color/colorTextPrimary" android:gravity="end"/>
+                </LinearLayout>
+
+                <!-- Health -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                    <View android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/category_dot_health" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="Health" android:textSize="13sp" android:textColor="@color/colorTextPrimary"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="10dp" android:layout_weight="1" android:background="@drawable/bar_background" android:orientation="horizontal">
+                        <View android:id="@+id/bar_health" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0" android:background="@color/colorHealth"/>
+                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_amt_health" android:layout_width="70dp" android:layout_height="wrap_content" android:text="Rs.0" android:textSize="12sp" android:textColor="@color/colorTextPrimary" android:gravity="end"/>
+                </LinearLayout>
+
+                <!-- Other -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <View android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/category_dot_other" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="Other" android:textSize="13sp" android:textColor="@color/colorTextPrimary"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="10dp" android:layout_weight="1" android:background="@drawable/bar_background" android:orientation="horizontal">
+                        <View android:id="@+id/bar_other" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0" android:background="@color/colorOther"/>
+                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_amt_other" android:layout_width="70dp" android:layout_height="wrap_content" android:text="Rs.0" android:textSize="12sp" android:textColor="@color/colorTextPrimary" android:gravity="end"/>
+                </LinearLayout>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Recent Expenses -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Recent Expenses"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/colorTextPrimary"
+                    android:layout_marginBottom="12dp"/>
+                <TextView
+                    android:id="@+id/tv_no_data"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="No expenses yet. Add your first one!"
+                    android:gravity="center"
+                    android:padding="20dp"
+                    android:textColor="@color/colorTextSecondary"
+                    android:visibility="visible"/>
+                <LinearLayout
+                    android:id="@+id/layout_recent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"/>
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#1A237E</color>
+    <color name="colorPrimaryDark">#0D1B6E</color>
+    <color name="colorAccent">#FF6F00</color>
+    <color name="colorBackground">#F0F4F8</color>
+    <color name="colorCard">#FFFFFF</color>
+    <color name="colorTextPrimary">#1A1A2E</color>
+    <color name="colorTextSecondary">#6B7280</color>
+    <color name="colorFood">#FF6B6B</color>
+    <color name="colorTransport">#4ECDC4</color>
+    <color name="colorShopping">#45B7D1</color>
+    <color name="colorBills">#FFA07A</color>
+    <color name="colorHealth">#98D8C8</color>
+    <color name="colorOther">#C3A6FF</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+</resources>
